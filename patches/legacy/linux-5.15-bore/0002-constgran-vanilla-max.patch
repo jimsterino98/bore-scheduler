@@ -14,7 +14,7 @@ diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
 index 8b5bf7280..340f8dd14 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -36,10 +36,16 @@
+@@ -36,11 +36,18 @@
   * (to see the precise effective timeslice length of your workload,
   *  run vmstat and monitor the context-switches (cs) field)
   *
@@ -24,9 +24,11 @@ index 8b5bf7280..340f8dd14 100644
   */
 +#ifdef CONFIG_SCHED_BORE
 +unsigned int sysctl_sched_latency			= 24000000ULL;
++EXPORT_SYMBOL_GPL(sysctl_sched_latency);
 +static unsigned int normalized_sysctl_sched_latency	= 24000000ULL;
 +#else // CONFIG_SCHED_BORE
  unsigned int sysctl_sched_latency			= 6000000ULL;
+ EXPORT_SYMBOL_GPL(sysctl_sched_latency);
  static unsigned int normalized_sysctl_sched_latency	= 6000000ULL;
 +#endif // CONFIG_SCHED_BORE
  
