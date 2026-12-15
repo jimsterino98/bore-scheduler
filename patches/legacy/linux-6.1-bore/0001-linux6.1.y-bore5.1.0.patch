@@ -11,27 +11,6 @@ Subject: [PATCH] linux6.1.y-bore5.1.0
  kernel/sched/fair.c   | 187 ++++++++++++++++++++++++++++++++++++++----
  5 files changed, 346 insertions(+), 14 deletions(-)
 
-diff --git a/include/linux/sched.h b/include/linux/sched.h
-index 0cac69902e..159733cf83 100644
---- a/include/linux/sched.h
-+++ b/include/linux/sched.h
-@@ -555,6 +555,16 @@ struct sched_entity {
- 	u64				sum_exec_runtime;
- 	u64				vruntime;
- 	u64				prev_sum_exec_runtime;
-+#ifdef CONFIG_SCHED_BORE
-+	u64				burst_time;
-+	u8				prev_burst_penalty;
-+	u8				curr_burst_penalty;
-+	u8				burst_penalty;
-+	u8				burst_score;
-+	u8				child_burst;
-+	u32				child_burst_cnt;
-+	u64				child_burst_last_cached;
-+#endif // CONFIG_SCHED_BORE
- 
- 	u64				nr_migrations;
- 
 diff --git a/init/Kconfig b/init/Kconfig
 index 1487046402..31d5bf4f5e 100644
 --- a/init/Kconfig
