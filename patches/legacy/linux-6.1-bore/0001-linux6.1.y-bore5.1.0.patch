@@ -483,6 +483,8 @@ index 2558ab9033..138e1901ea 100644
  	place_entity(cfs_rq, se, 1);
  
  	if (sysctl_sched_child_runs_first && curr && entity_before(curr, se)) {
+diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
+index 35c38daa2d..c234d2c77a 100644
 --- a/include/linux/sched.h
 +++ b/include/linux/sched.h
 @@ -580,10 +580,23 @@ struct sched_entity {
