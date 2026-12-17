@@ -1,7 +1,7 @@
-From 60a78397ed1cce95e3d1b22b0ea4adf9f2141de7 Mon Sep 17 00:00:00 2001
-From: Masahito S <firelzrd@gmail.com>
-Date: Thu, 28 Mar 2024 00:47:09 +0900
-Subject: [PATCH] linux5.10.y-bore5.1.0
+Got this patch file from James bore branch in GKI
+Just added the KABI padding at the bottom
+Idk the official format of patch files but it's ok just gunna keep this
+the thing below is wrong anyways. idk how to fix. Patch file applies fine at least
 
 ---
  include/linux/sched.h |  10 +++
@@ -12,27 +12,6 @@ Subject: [PATCH] linux5.10.y-bore5.1.0
  kernel/sysctl.c       |  76 ++++++++++++++++++++++
  6 files changed, 357 insertions(+), 14 deletions(-)
 
-diff --git a/include/linux/sched.h b/include/linux/sched.h
-index 7bfc2b45cd..7058ceab13 100644
---- a/include/linux/sched.h
-+++ b/include/linux/sched.h
-@@ -535,6 +535,16 @@ struct sched_entity {
- 	u64				sum_exec_runtime;
- 	u64				vruntime;
- 	u64				prev_sum_exec_runtime;
-+#ifdef CONFIG_SCHED_BORE
-+	u64				burst_time;
-+	u8				prev_burst_penalty;
-+	u8				curr_burst_penalty;
-+	u8				burst_penalty;
-+	u8				burst_score;
-+	u8				child_burst;
-+	u32				child_burst_cnt;
-+	u64				child_burst_last_cached;
-+#endif // CONFIG_SCHED_BORE
- 
- 	u64				nr_migrations;
- 
 diff --git a/init/Kconfig b/init/Kconfig
 index dafc3ba6fa..64bcc7e6e5 100644
 --- a/init/Kconfig
@@ -525,5 +504,33 @@ index 928798f89c..27d197c737 100644
  	{
  		.procname	= "sched_child_runs_first",
  		.data		= &sysctl_sched_child_runs_first,
+diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
+index 35c38daa2d..c234d2c77a 100644
+--- a/include/linux/sched.h
++++ b/include/linux/sched.h
+@@ -580,10 +580,23 @@ struct sched_entity {
+ 	struct sched_avg		avg;
+ #endif
+ 
++#ifdef CONFIG_SCHED_BORE
++	ANDROID_KABI_USE(1, u64 burst_time);
++	ANDROID_KABI_USE(2, u64 child_burst_last_cached);
++	ANDROID_KABI_USE(3, struct {
++		u32 child_burst_cnt;
++		u8 prev_burst_penalty;
++		u8 curr_burst_penalty;
++		u8 burst_penalty;
++		u8 burst_score;
++	});
++	ANDROID_KABI_USE(4, u8 child_burst);
++#else
+ 	ANDROID_KABI_RESERVE(1);
+ 	ANDROID_KABI_RESERVE(2);
+ 	ANDROID_KABI_RESERVE(3);
+ 	ANDROID_KABI_RESERVE(4);
++#endif
+ };
+ 
+ struct sched_rt_entity {
 -- 
 2.34.1
